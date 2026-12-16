@@ -11,6 +11,7 @@ export default function Navbar() {
           <Link href="/classroom" className="hover:text-white transition-colors">Classroom</Link>
           <Link href="/project/web_devlopment" className="hover:text-white transition-colors">Web Development</Link>
           <Link href="/project/python" className="hover:text-white transition-colors">Python</Link>
+          <Link href="/profile" className="hover:text-white transition-colors">Profile</Link>
         </div>
       
       </nav>
