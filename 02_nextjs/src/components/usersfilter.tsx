@@ -67,7 +67,9 @@ export default function UsersFilter({ users }: { users: User[] }) {
           of {users.length} users
         </p>
 
-        {searchTerm && <span className="text-blue-400">Searching...</span>}
+        {searchTerm !== deferredSearch && (
+          <span className="text-blue-400">Updating results...</span>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
