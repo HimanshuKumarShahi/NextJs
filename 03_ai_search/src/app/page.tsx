@@ -1,103 +1,63 @@
 "use client";
 
 import { useState } from "react";
-
-type Message = {
-  role: "user" | "ai";
-  text: string;
-};
+import { generateTextAction } from "@/app/actions/aiActions";
 
 export default function Home() {
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [prompt, setPrompt] = useState<string>("");
+  const [response, setResponse] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSend() {
-    if (!input.trim() || loading) return;
+  const handleSendPrompt = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-    const userMessage = input.trim();
+    if (!prompt.trim()) return;
 
-    setMessages((prev) => [...prev, { role: "user", text: userMessage }]);
-
-    setInput("");
     setLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    setResponse("");
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        role: "ai",
-        text: `Hello! You asked: "${userMessage}". I'm your AI assistant. How can I help you further?`,
-      },
-    ]);
-
-    setLoading(false);
-  }
+    try {
+      const result = await generateTextAction(prompt);
+      setResponse(result);
+      setPrompt("");
+    } catch (error) {
+      console.error("AI Error:", error);
+      setResponse("Something went wrong!");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <main className="flex h-screen flex-col bg-gray-100">
-      <section className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
-        {messages.length === 0 && (
-          <div className="m-auto text-center">
-            <h2 className="text-2xl font-bold text-gray-700">Welcome!</h2>
-            <p className="mt-2 text-gray-500">Start a conversation with AI.</p>
-          </div>
-        )}
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-100 p-6">
+      <h1 className="mb-8 text-3xl font-bold text-blue-600">AI Chat</h1>
 
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            className={`flex ${
-              message.role === "user" ? "justify-end" : "justify-start"
-            }`}
-          >
-            <div
-              className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 ${
-                message.role === "user"
-                  ? "bg-blue-600 text-white"
-                  : "bg-white text-gray-800 shadow-sm"
-              }`}
-            >
-              <p className="mb-1 text-xs font-bold">
-                {message.role === "user" ? "You" : "AI"}
-              </p>
-              {message.text}
-            </div>
-          </div>
-        ))}
+      {response && (
+        <div className="mb-6 w-full max-w-3xl rounded-xl bg-white p-5 shadow">
+          <h2 className="mb-2 font-bold text-blue-600">AI Response</h2>
+          <p className="whitespace-pre-wrap text-gray-800">{response}</p>
+        </div>
+      )}
 
-        {loading && (
-          <div className="self-start rounded-2xl bg-white px-4 py-3 text-sm text-gray-500 shadow-sm">
-            AI is typing...
-          </div>
-        )}
-      </section>
+      {loading && <p className="mb-4 text-blue-600">AI is generating...</p>}
 
-      <footer className="border-t bg-white p-4">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="mx-auto flex w-full max-w-3xl gap-3"
+      <form onSubmit={handleSendPrompt} className="flex w-full max-w-3xl gap-3">
+        <input
+          type="text"
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="Ask anything..."
+          className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none focus:border-blue-500"
+        />
+
+        <button
+          type="submit"
+          disabled={!prompt.trim() || loading}
+          className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type your message..."
-            className="min-w-0 flex-1 rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
-          />
-
-          <button
-            type="submit"
-            disabled={!input.trim() || loading}
-            className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Send
-          </button>
-        </form>
-      </footer>
+          {loading ? "Generating..." : "Send"}
+        </button>
+      </form>
     </main>
   );
 }
