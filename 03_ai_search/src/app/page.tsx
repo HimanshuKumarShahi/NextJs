@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { generateTextAction } from "@/app/actions/aiActions";
+import Markdown from "react-markdown";
 
 export default function Home() {
   const [prompt, setPrompt] = useState<string>("");
@@ -34,8 +35,9 @@ export default function Home() {
 
       {response && (
         <div className="mb-6 w-full max-w-3xl rounded-xl bg-white p-5 shadow">
-          <h2 className="mb-2 font-bold text-blue-600">AI Response</h2>
-          <p className="whitespace-pre-wrap text-gray-800">{response}</p>
+          <div className="prose prose-sm max-w-none text-gray-800">
+            <Markdown>{response}</Markdown>
+          </div>
         </div>
       )}
 
